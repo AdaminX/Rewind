@@ -25,3 +25,20 @@ export function filterCatalogue(titles, {query='',kind='all',decade='all',suppli
     (!supplier||t.suppliers.includes(supplier))&&(!genre||t.genres.includes(genre)));
 }
 export function options(titles,key) { return [...new Set(titles.flatMap(t=>t[key]))].sort((a,b)=>a.localeCompare(b)); }
+
+export const DEFAULT_FILTERS = {query:'',kind:'all',decade:'all',supplier:'',genre:''};
+export function sortCatalogue(titles, order='title') {
+  return [...titles].sort((a,b)=>{
+    const year = order==='oldest' ? a.year-b.year : order==='newest' ? b.year-a.year : 0;
+    return year || a.title.localeCompare(b.title) || a.year-b.year || a.id.localeCompare(b.id);
+  });
+}
+export function catalogueStats(titles) {
+  return {titles:titles.length,movies:titles.filter(t=>t.kind==='movie').length,tv:titles.filter(t=>t.kind==='tv').length,posters:titles.filter(t=>t.poster).length,libraries:options(titles,'suppliers').length};
+}
+export function collectionRows(titles) {
+  const groups = [
+    ['The 90s','1990'],['The 2000s','2000'],['Back to the 80s','1980'],['The 2010s','2010'],['Other years','other']
+  ];
+  return groups.map(([label,decade])=>({label,decade,items:sortCatalogue(filterCatalogue(titles,{decade}))})).filter(r=>r.items.length);
+}
